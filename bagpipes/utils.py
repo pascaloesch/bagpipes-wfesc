@@ -6,26 +6,18 @@ from astropy.cosmology import FlatLambdaCDM
 
 
 def make_dirs(run="."):
-    """ Make local Bagpipes directory structure in working dir. """
+    """ Make local Bagpipes directory structure in working dir.
 
-    if not os.path.exists(working_dir + "/pipes"):
-        os.mkdir(working_dir + "/pipes")
+    Uses exist_ok so that many processes starting at once (e.g. a SLURM
+    job array) cannot fail with FileExistsError between the existence
+    check and the mkdir. """
 
-    if not os.path.exists(working_dir + "/pipes/plots"):
-        os.mkdir(working_dir + "/pipes/plots")
-
-    if not os.path.exists(working_dir + "/pipes/posterior"):
-        os.mkdir(working_dir + "/pipes/posterior")
-
-    if not os.path.exists(working_dir + "/pipes/cats"):
-        os.mkdir(working_dir + "/pipes/cats")
+    for sub in ["plots", "posterior", "cats"]:
+        os.makedirs(working_dir + "/pipes/" + sub, exist_ok=True)
 
     if run != ".":
-        if not os.path.exists("pipes/posterior/" + run):
-            os.mkdir("pipes/posterior/" + run)
-
-        if not os.path.exists("pipes/plots/" + run):
-            os.mkdir("pipes/plots/" + run)
+        os.makedirs("pipes/posterior/" + run, exist_ok=True)
+        os.makedirs("pipes/plots/" + run, exist_ok=True)
 
 
 def make_bins(midpoints, make_rhs=False):
